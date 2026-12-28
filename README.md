@@ -1,73 +1,190 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# WhatsApp Messaging API with NestJS and Twilio
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A simple REST API for sending WhatsApp template messages through Twilio.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+The project demonstrates how to integrate a NestJS backend with the Twilio
+Node.js SDK, accept message parameters through an HTTP endpoint, and send
+personalized WhatsApp messages using Twilio Content Templates.
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Send WhatsApp messages through a REST endpoint.
+- Use Twilio Content Templates.
+- Pass dynamic variables to personalize messages.
+- Configure Twilio credentials through environment variables.
+- Return the Twilio Message SID after a successful API request.
 
-## Installation
+## Technology Stack
 
-```bash
-$ npm install
-```
+- Node.js
+- TypeScript
+- NestJS
+- Twilio Node.js SDK
 
-## Running the app
+## How It Works
 
-```bash
-# development
-$ npm run start
+1. A client sends a `POST` request to the API.
+2. The controller receives the destination number, template SID, and variables.
+3. The service sends the request to Twilio.
+4. Twilio returns a Message SID, which the API returns to the client.
 
-# watch mode
-$ npm run start:dev
+A successful response means Twilio accepted the API request. It does not
+guarantee that the message was delivered or read.
 
-# production mode
-$ npm run start:prod
-```
+## Requirements
 
-## Test
+- Node.js and npm.
+- A Twilio account with WhatsApp messaging configured.
+- A WhatsApp-enabled sender or a configured Twilio Sandbox for WhatsApp.
+- A Twilio Content Template SID and any variables required by that template.
+- A destination number eligible to receive the message. Sandbox or account
+  restrictions may apply.
+
+## Getting Started
+
+### 1. Clone the repository
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+git clone https://github.com/nicolasmaurizi/nest-twillo.git
+cd nest-twillo
 ```
 
-## Support
+### 2. Install dependencies
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+npm install
+```
 
-## Stay in touch
+### 3. Configure environment variables
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Create a `.env` file in the root directory:
 
-## License
+```env
+ACCOUNTSID=your_twilio_account_sid
+AUTHTOKEN=your_twilio_auth_token
+FROM=whatsapp:+1234567890
+```
 
-Nest is [MIT licensed](LICENSE).
+| Variable | Description |
+| --- | --- |
+| `ACCOUNTSID` | Your Twilio Account SID. |
+| `AUTHTOKEN` | Your Twilio Auth Token. |
+| `FROM` | Your WhatsApp-enabled Twilio sender, including the `whatsapp:` prefix. |
+
+Use your own credentials and sender number. Keep the `.env` file private and
+never commit real credentials to the repository.
+
+### 4. Start the application
+
+```bash
+npm run start:dev
+```
+
+The API listens on port `3000`:
+
+```text
+http://localhost:3000
+```
+
+## API Endpoint
+
+### Send a WhatsApp template message
+
+```http
+POST /messages/send
+```
+
+**Request body:**
+
+```json
+{
+  "to": "whatsapp:+5491112345678",
+  "contentSid": "HXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "variables": {
+    "1": "Nicolas",
+    "2": "12345"
+  }
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `to` | Recipient's WhatsApp number in international format, prefixed with `whatsapp:`. |
+| `contentSid` | SID of the Twilio Content Template to send. |
+| `variables` | Object containing the template variables and their values. |
+
+The template variables must match the placeholders configured in your Twilio
+Content Template. The phone number and template SID above are examples.
+
+**Example request:**
+
+```bash
+curl -X POST http://localhost:3000/messages/send \
+  -H "Content-Type: application/json" \
+  -d '{
+    "to": "whatsapp:+5491112345678",
+    "contentSid": "HXxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "variables": {
+      "1": "Nicolas",
+      "2": "12345"
+    }
+  }'
+```
+
+On success, the endpoint returns the Message SID received from Twilio.
+
+## Available Scripts
+
+```bash
+# Start the application
+npm run start
+
+# Start in development mode with file watching
+npm run start:dev
+
+# Build the application
+npm run build
+
+# Run the compiled application
+npm run start:prod
+
+# Run unit tests
+npm run test
+
+# Run end-to-end tests
+npm run test:e2e
+```
+
+Run `npm run build` before `npm run start:prod`.
+
+## Project Structure
+
+```text
+src/
+├── app.controller.ts
+├── app.module.ts
+├── app.service.ts
+├── main.ts
+└── whatsapp/
+    ├── whatsapp.controller.ts
+    ├── whatsapp.module.ts
+    └── whatsapp.service.ts
+```
+
+## Current Scope
+
+This repository is a focused integration example. Before using it in a
+production environment, consider adding:
+
+- Authentication and authorization for the API.
+- Request validation and rate limiting.
+- Structured logging and monitoring.
+- Delivery status callbacks.
+- Retry and idempotency mechanisms.
+- More extensive automated tests and error handling.
+
+## Author
+
+**Nicolás Maurizi**
+
+[GitHub](https://github.com/nicolasmaurizi)
